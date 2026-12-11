@@ -1,62 +1,47 @@
 /* ============================================================
-   NOVA 75 — scroll-scrubbed sequence
-   The 240 frames of the reference clip are drawn to a canvas and
-   driven by scroll position, with a little easing so the motion
-   reads as continuous rather than stepped.
+   NOVA 104 — the scroll film
+   A sticky stage: a real video loop opens the film, then 240
+   stills of the same clip are drawn to a canvas whose frame
+   follows scroll position. Chapters, rail and counter are all
+   driven from that one progress value.
    ============================================================ */
 (() => {
   "use strict";
 
   const FRAME_COUNT = 240;
-  const IMG_W = 720;
-  const IMG_H = 406;
-  const MAX_UPSCALE = 1.45; // cap on source pixels -> CSS pixels, keeps it sharp
+  const IMG_W = 848;
+  const IMG_H = 478;
+  const COVER_ABOVE = 1.15; // stage aspect above this fills the frame instead of banding
 
   const framePath = (i) => `assets/frames/f${String(i + 1).padStart(4, "0")}.webp`;
 
-  const section = document.getElementById("sequence");
-  const stage = section.querySelector(".seq__stage");
-  const view = document.getElementById("seqView");
-  const canvas = document.getElementById("seqCanvas");
+  const film = document.getElementById("film");
+  const canvas = document.getElementById("filmCanvas");
   const ctx = canvas.getContext("2d", { alpha: true });
-
-  const railEl = document.getElementById("seqRail");
-  const glowEl = section.querySelector(".seq__glow");
-  const hintEl = document.getElementById("seqHint");
-  const indexEl = document.getElementById("seqIndex");
-  const nameEl = document.getElementById("seqName");
-  const caps = Array.from(document.querySelectorAll(".cap"));
-  const loader = document.getElementById("loader");
-  const loaderBar = document.getElementById("loaderBar");
-  const loaderPct = document.getElementById("loaderPct");
-  const topbar = document.getElementById("topbar");
-  const hero = document.getElementById("hero");
+  const video = document.getElementById("filmVideo");
+  const nav = document.getElementById("nav");
+  const navCount = document.getElementById("navCount");
+  const rail = document.getElementById("rail");
+  const railFill = document.getElementById("railFill");
+  const railItems = Array.from(rail.querySelectorAll("li"));
+  const chapters = Array.from(document.querySelectorAll(".chapter"));
+  const loadbar = document.getElementById("loadbar");
+  const loadbarFill = loadbar.querySelector("i");
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- stages: progress threshold, index label, name ---- */
-  const STAGES = [
-    { at: 0.0,  label: "Case" },
-    { at: 0.09, label: "Lift" },
-    { at: 0.21, label: "Switch" },
-    { at: 0.44, label: "Field" },
-    { at: 0.58, label: "Return" },
-    { at: 0.78, label: "Lit" }
-  ];
-
-  /* ---- preload ---- */
+  /* ---- preload frames ---- */
   const frames = new Array(FRAME_COUNT);
-  let loadedCount = 0;
+  let loaded = 0;
   let allReady = false;
 
   function noteLoaded() {
-    loadedCount++;
-    const pct = Math.round((loadedCount / FRAME_COUNT) * 100);
-    loaderBar.style.width = pct + "%";
-    loaderPct.textContent = pct + "%";
-    if (loadedCount >= FRAME_COUNT) {
+    loaded++;
+    const pct = (loaded / FRAME_COUNT) * 100;
+    loadbarFill.style.width = pct.toFixed(1) + "%";
+    if (loaded >= FRAME_COUNT && !allReady) {
       allReady = true;
-      finishLoading();
+      loadbar.classList.add("is-done");
     }
   }
 
@@ -65,37 +50,21 @@
     img.decoding = "async";
     img.src = framePath(i);
     frames[i] = img;
-    if (img.decode) {
-      img.decode().then(noteLoaded).catch(noteLoaded);
-    } else {
-      img.onload = img.onerror = noteLoaded;
-    }
+    if (img.decode) img.decode().then(noteLoaded).catch(noteLoaded);
+    else img.onload = img.onerror = noteLoaded;
   }
 
-  let loaderDone = false;
-  function finishLoading() {
-    if (loaderDone) return;
-    loaderDone = true;
-    paint(cur, true);
-    loader.classList.add("is-done");
-    setTimeout(() => { loader.style.display = "none"; }, 900);
-  }
-  // never let the loader hold the page hostage
-  setTimeout(finishLoading, 6000);
-
-  /* ---- sizing ---- */
-  let dpr = 1;
-  let cw = 0;
-  let ch = 0;
+  /* ---- geometry ---- */
+  let dpr = 1, cw = 0, ch = 0, stageAspect = 1;
 
   function measure() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const r = view.getBoundingClientRect();
+    const r = film.querySelector(".film__sticky").getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width));
     const h = Math.max(1, Math.round(r.height));
+    stageAspect = w / h;
     if (w === cw && h === ch) return false;
-    cw = w;
-    ch = h;
+    cw = w; ch = h;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     canvas.style.width = w + "px";
@@ -105,11 +74,7 @@
 
   /* ---- curves ---- */
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const smooth = (a, b, t) => {
-    t = clamp01(t);
-    t = t * t * (3 - 2 * t);
-    return a + (b - a) * t;
-  };
+  const smooth = (a, b, t) => { t = clamp01(t); t = t * t * (3 - 2 * t); return a + (b - a) * t; };
   function curve(points, x) {
     if (x <= points[0][0]) return points[0][1];
     for (let i = 1; i < points.length; i++) {
@@ -121,38 +86,29 @@
     }
     return points[points.length - 1][1];
   }
-
-  // a gentle push-in while the single switch is in the air, then back out
-  const ZOOM = [[0, 1], [0.08, 1.02], [0.24, 1.16], [0.42, 1.2], [0.58, 1.02], [1, 1]];
-  const zoomAt = (p) => curve(ZOOM, p);
+  // a slow push-in while the single switch is in the air
+  const ZOOM = [[0, 1], [0.3, 1.02], [0.44, 1.1], [0.56, 1.14], [0.7, 1.02], [1, 1]];
 
   /* ---- painting ---- */
-  let lastFrameDrawn = -1;
-  let lastZoom = -1;
-  let lastW = -1;
-  let lastH = -1;
+  let lastFrame = -1, lastZoom = -1, lastW = -1, lastH = -1;
 
   function paint(p, force) {
     const idx = Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(p * (FRAME_COUNT - 1))));
     const img = frames[idx];
     if (!img || !img.complete || !img.naturalWidth) return;
-
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = canvas.width, H = canvas.height;
     if (!W || !H) return;
 
-    const z = zoomAt(p);
-    if (!force && idx === lastFrameDrawn && Math.abs(z - lastZoom) < 0.0004 && W === lastW && H === lastH) return;
+    const z = curve(ZOOM, p);
+    if (!force && idx === lastFrame && Math.abs(z - lastZoom) < 0.0004 && W === lastW && H === lastH) return;
+    lastFrame = idx; lastZoom = z; lastW = W; lastH = H;
 
-    lastFrameDrawn = idx;
-    lastZoom = z;
-    lastW = W;
-    lastH = H;
-
-    const base = Math.min(W / IMG_W, H / IMG_H, MAX_UPSCALE * dpr);
+    const cover = stageAspect > COVER_ABOVE;
+    const base = cover
+      ? Math.max(W / IMG_W, H / IMG_H)
+      : Math.min(W / IMG_W, H / IMG_H);
     const s = base * z;
-    const dw = IMG_W * s;
-    const dh = IMG_H * s;
+    const dw = IMG_W * s, dh = IMG_H * s;
 
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
@@ -160,119 +116,90 @@
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
 
-  /* ---- scroll -> progress ---- */
-  let target = 0;
-  let cur = 0;
-  let activeStage = -1;
+  /* ---- scroll → progress ---- */
+  let target = 0, cur = 0, activeChapter = -1;
 
   function readScroll() {
-    const r = section.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const span = r.height - vh;
+    const r = film.getBoundingClientRect();
+    const span = r.height - window.innerHeight;
     target = span > 0 ? clamp01(-r.top / span) : 0;
-
-    // top bar + hero hand-off
-    const y = window.scrollY || window.pageYOffset || 0;
-    topbar.classList.toggle("is-stuck", y > 24);
-    if (hero) {
-      const out = clamp01(y / (vh * 0.85));
-      hero.style.opacity = String(1 - out * 0.9);
-      hero.style.transform = `translate3d(0, ${out * -40}px, 0)`;
-    }
+    nav.classList.toggle("is-stuck", (window.scrollY || 0) > 40);
   }
 
-  function updateUI(p) {
-    railEl.style.transform = `scaleX(${p})`;
+  function setChapter(p) {
+    let idx = 0;
+    chapters.forEach((c, i) => {
+      if (p >= parseFloat(c.dataset.start) - 0.006) idx = i;
+    });
 
-    let si = 0;
-    for (let i = 0; i < STAGES.length; i++) if (p >= STAGES[i].at) si = i;
-    if (si !== activeStage) {
-      activeStage = si;
-      indexEl.textContent = String(si + 1).padStart(2, "0");
-      nameEl.textContent = STAGES[si].label;
-      caps.forEach((c, i) => c.classList.toggle("is-on", i === si));
+    if (idx !== activeChapter) {
+      activeChapter = idx;
+      chapters.forEach((c, i) => c.classList.toggle("is-on", i === idx));
+      railItems.forEach((li, i) => li.classList.toggle("active", i === idx));
+      navCount.textContent = String(idx).padStart(2, "0") + " / 05";
     }
+    rail.style.setProperty("--p", p.toFixed(4));
 
-    hintEl.style.opacity = p > 0.015 ? "0" : "1";
-    glowEl.style.opacity = String(0.16 + 0.42 * curve([[0, 0.2], [0.42, 0.9], [0.62, 1], [0.85, 0.55], [1, 0.4]], p));
+    // video hands over to the scrubbed frames at the end of the hero chapter
+    const hand = smooth(0, 1, (p - 0.095) / 0.05);
+    video.style.opacity = String(1 - hand);
+    canvas.style.opacity = String(hand);
   }
 
   /* ---- loop ---- */
-  let prevT = performance.now();
+  let prev = performance.now();
   function loop(t) {
-    const dt = Math.min(0.05, (t - prevT) / 1000);
-    prevT = t;
-
+    const dt = Math.min(0.05, (t - prev) / 1000);
+    prev = t;
     const diff = target - cur;
-    if (Math.abs(diff) > 0.0002) {
-      // frame-rate independent damping
-      cur += diff * (1 - Math.exp(-dt * 11));
+    if (Math.abs(diff) > 0.00015) {
+      cur += diff * (1 - Math.exp(-dt * 6.2)); // deliberately slow, so the film reads as deliberate
       paint(cur, false);
-      updateUI(cur);
+      setChapter(cur);
     } else if (diff !== 0) {
       cur = target;
       paint(cur, false);
-      updateUI(cur);
+      setChapter(cur);
     }
     requestAnimationFrame(loop);
   }
 
-  /* ---- reveal on scroll ---- */
+  /* ---- reveal ---- */
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }
+        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
       }
     },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.12 }
+    { rootMargin: "0px 0px -10% 0px", threshold: 0.1 }
   );
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-  /* ---- toast + copy link ---- */
-  const toast = document.getElementById("toast");
-  let toastTimer = 0;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add("is-on");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2400);
-  }
-
-  const copyBtn = document.getElementById("copyLink");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      const url = location.href;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(url);
-          showToast("Link copied");
-          return;
-        }
-        throw new Error("no clipboard");
-      } catch (err) {
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-        document.body.removeChild(ta);
-        showToast(ok ? "Link copied" : "Could not copy — select the address bar instead");
+  /* ---- reserve form ---- */
+  const form = document.getElementById("reserveForm");
+  const msg = document.getElementById("formMsg");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const ok = name.length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+      msg.classList.toggle("is-error", !ok);
+      if (!ok) {
+        msg.textContent = "Add your name and a valid email address.";
+        return;
       }
+      try {
+        localStorage.setItem("nova104:reserve", JSON.stringify({ name, email, at: new Date().toISOString() }));
+      } catch (err) { /* private mode: still confirm on screen */ }
+      msg.textContent = "Saved on this device. This build has no server yet, so nothing was sent.";
+      form.reset();
     });
   }
 
   /* ---- boot ---- */
   if (reduced) {
-    // static: show the assembled board, all captions visible via CSS
-    finishLoading();
-    paint(1, true);
+    loadbar.classList.add("is-done");
     return;
   }
 
@@ -280,7 +207,7 @@
   readScroll();
   cur = target;
   paint(cur, true);
-  updateUI(cur);
+  setChapter(cur);
   requestAnimationFrame(loop);
 
   let resizeTick = 0;
@@ -295,28 +222,26 @@
   window.addEventListener("orientationchange", onResize, { passive: true });
   window.addEventListener("scroll", readScroll, { passive: true });
 
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(onResize).observe(view);
-  }
+  // keep the hero loop alive if the browser paused it
+  const playVideo = () => { if (video && video.paused) video.play().catch(() => {}); };
+  document.addEventListener("visibilitychange", playVideo);
+  playVideo();
 
   /* ---- hooks for stills / recording ---- */
   window.__nova = {
     setProgress(p) {
       p = clamp01(p);
-      const r = section.getBoundingClientRect();
+      const r = film.getBoundingClientRect();
       const top = window.scrollY + r.top;
       const span = r.height - window.innerHeight;
       window.scrollTo({ top: Math.round(top + p * span), behavior: "instant" });
-      target = p;
-      cur = p;
+      target = p; cur = p;
       paint(p, true);
-      updateUI(p);
+      setChapter(p);
       readScroll();
       return p;
     },
-    ready() {
-      return allReady;
-    },
-    frames: () => loadedCount
+    ready() { return allReady; },
+    frames() { return loaded; }
   };
 })();

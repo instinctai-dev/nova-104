@@ -3,206 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050706">
+<meta name="theme-color" content="#0a0b0d">
 <title>NOVA 104 — Every press, engineered.</title>
-<meta name="description" content="NOVA 104, a full-size mechanical keyboard in machined aluminum. Scroll to take it apart.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050706'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%237cff4f'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/frames/f0001.webp" as="image">
+<meta name="description" content="NOVA 104, a full-size mechanical keyboard in machined aluminium. Scroll to take it apart.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0d'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%237cff4f'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/BigShoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-<div class="grain" aria-hidden="true"></div>
+<div class="loadbar" id="loadbar" aria-hidden="true"><i></i></div>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <div class="loader__inner">
-    <span class="loader__brand">NOVA</span>
-    <div class="loader__bar"><i id="loaderBar"></i></div>
-    <span class="loader__pct" id="loaderPct">0%</span>
-  </div>
-</div>
-
-<header class="topbar" id="topbar">
-  <a class="brand" href="#top">
-    <span class="brand__dot" aria-hidden="true"></span>
-    <span class="brand__name">NOVA</span>
-    <span class="brand__num">104</span>
-  </a>
-  <nav class="nav" aria-label="Sections">
-    <a href="#sequence">Sequence</a>
-    <a href="#build">Build</a>
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#top">NOVA<span>104</span></a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#design">Design</a>
+    <a href="#performance">Performance</a>
     <a href="#specs">Specs</a>
   </nav>
+  <div class="nav__end">
+    <span class="nav__count" id="navCount">00 / 05</span>
+    <a class="btn btn--sm" href="#reserve">Request access</a>
+  </div>
 </header>
 
 <main id="top">
 
-  <!-- 1. HERO -->
-  <section class="hero" id="hero">
-    <div class="hero__glow" aria-hidden="true"></div>
-    <div class="hero__inner">
-      <div class="hero__copy">
-        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>NOVA 104 · Mechanical keyboard</p>
-        <h1 class="hero__title">Every press,<br><span class="hero__em">engineered.</span></h1>
-        <p class="hero__lede">A full-size board in machined aluminum. Gasket-mounted, hot-swap, lit key by key. Scroll, and take it apart.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="#sequence">
-            <span>Watch it come apart</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a class="btn btn--ghost" href="#specs">Full specs</a>
-        </div>
+  <!-- ── THE FILM ─────────────────────────────────────────────── -->
+  <section class="film" id="film" aria-label="The NOVA 104 taken apart and reassembled as you scroll">
+    <div class="film__sticky">
+
+      <video class="film__video" id="filmVideo" src="assets/video/hero.mp4" poster="assets/video/hero-poster.jpg"
+             muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video>
+
+      <canvas id="filmCanvas" role="img"
+        aria-label="The NOVA 104 disassembling: keycaps lift away, one switch rises and lights up, the deck fills with green light, then the board reassembles."></canvas>
+
+      <div class="film__shade" aria-hidden="true"></div>
+
+      <div class="chapter chapter--hero is-on" data-start="0" data-end="0.11">
+        <p class="eyebrow">Full-size · Hot-swap · 104 keys</p>
+        <h1>Every press,<br>engineered.</h1>
+        <p class="lede">A 6063 aluminium board with a gasket-mounted plate, hot-swap sockets and light under every key. Scroll, and take it apart.</p>
+        <p class="scrollcue"><span></span>Scroll to disassemble</p>
       </div>
-      <figure class="hero__shot">
-        <img src="assets/frames/f0240.webp" alt="NOVA 104 keyboard, assembled and lit green" width="720" height="406">
-      </figure>
-    </div>
-    <div class="hero__cue" aria-hidden="true">
-      <span>Scroll</span>
-      <i></i>
+
+      <div class="chapter" data-start="0.12" data-end="0.25">
+        <p class="eyebrow">01 — Lift</p>
+        <h2>Every cap<br>comes off.</h2>
+        <p class="lede">Caps lift in sequence with nothing to unscrew. The plate, the sockets and the case stay exactly where they are.</p>
+      </div>
+
+      <div class="chapter" data-start="0.27" data-end="0.43">
+        <p class="eyebrow">02 — Switch</p>
+        <h2>One switch,<br>in the light.</h2>
+        <p class="lede">A 45&nbsp;g linear stem in a hot-swap socket, spring in plain view. This is the part your finger actually meets.</p>
+      </div>
+
+      <div class="chapter" data-start="0.45" data-end="0.575">
+        <p class="eyebrow">03 — Field</p>
+        <h2>Then the<br>whole deck.</h2>
+        <p class="lede">Per-key backlight, south-facing, spilling past the case onto the desk. Every legend stays readable at any brightness.</p>
+      </div>
+
+      <div class="chapter" data-start="0.59" data-end="0.735">
+        <p class="eyebrow">04 — Return</p>
+        <h2>Caps drop<br>back in.</h2>
+        <p class="lede">Row after row, each cap landing on its own switch. Nothing stays out of place for long.</p>
+      </div>
+
+      <div class="chapter chapter--end" data-start="0.75" data-end="1">
+        <p class="eyebrow">05 — Together</p>
+        <h2>Back together.<br>Lit.</h2>
+        <p class="lede">Full-size, 104 keys, one green light across the board. Machined aluminium, gasket plate, 45&nbsp;g linear switches.</p>
+        <a class="btn" href="#reserve">Request access</a>
+      </div>
+
+      <ol class="rail" id="rail" aria-hidden="true">
+        <li data-at="0">00</li>
+        <li data-at="0.12">01</li>
+        <li data-at="0.27">02</li>
+        <li data-at="0.45">03</li>
+        <li data-at="0.59">04</li>
+        <li data-at="0.75">05</li>
+        <i class="rail__fill" id="railFill"></i>
+      </ol>
     </div>
   </section>
 
-  <!-- 2. SCROLL SEQUENCE -->
-  <section class="seq" id="sequence" aria-label="Scroll sequence: the keyboard comes apart and reassembles">
-    <div class="seq__stage">
-      <div class="seq__glow" aria-hidden="true"></div>
-
-      <div class="seq__inner">
-        <div class="seq__head">
-          <span class="seq__index" id="seqIndex">01</span>
-          <span class="seq__name" id="seqName">Case</span>
-          <span class="seq__count">/ 06</span>
-        </div>
-
-        <div class="seq__view" id="seqView">
-          <canvas id="seqCanvas" role="img" aria-label="The NOVA 104 keyboard disassembling: keycaps lift away, a single switch rises and lights up, then the board reassembles and lights green."></canvas>
-          <noscript><img class="seq__fallback" src="assets/frames/f0240.webp" alt="NOVA 104 keyboard, fully assembled and lit green"></noscript>
-        </div>
-
-        <div class="seq__foot">
-        <div class="caps" id="caps">
-          <article class="cap is-on" data-cap="0">
-            <h2>Machined, not moulded.</h2>
-            <p>One block of 6063 aluminum, 18&nbsp;mm at the front lip. That lip is where the light comes out.</p>
-          </article>
-          <article class="cap" data-cap="1">
-            <h2>Every keycap lifts.</h2>
-            <p>Caps come off in sequence. No tool, nothing to unscrew, the board stays where it is.</p>
-          </article>
-          <article class="cap" data-cap="2">
-            <h2>One switch, under the light.</h2>
-            <p>Hot-swap socket, 45&nbsp;g linear stem, spring in plain view. This is the part you feel.</p>
-          </article>
-          <article class="cap" data-cap="3">
-            <h2>Then the field.</h2>
-            <p>Per-key backlight fills the deck and spills across the desk. South-facing LEDs, so the legends stay readable.</p>
-          </article>
-          <article class="cap" data-cap="4">
-            <h2>Caps drop back in.</h2>
-            <p>Row after row, each cap landing on its own switch. Nothing is ever out of place for long.</p>
-          </article>
-          <article class="cap" data-cap="5">
-            <h2>Lit from the inside.</h2>
-            <p>Full-size layout, one green light across the whole board. Ready when you are.</p>
-          </article>
-        </div>
-          <div class="seq__hint" id="seqHint"><span>Keep scrolling</span><i></i></div>
-        </div>
-      </div>
-
-      <div class="seq__rail" aria-hidden="true"><i id="seqRail"></i></div>
-    </div>
-  </section>
-
-  <!-- 3. BUILD -->
-  <section class="build" id="build">
+  <!-- ── DESIGN ───────────────────────────────────────────────── -->
+  <section class="section" id="design">
     <div class="wrap">
-      <header class="sec-head reveal">
-        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>02 · Anatomy</p>
-        <h2 class="sec-title">Four things you feel on the first press.</h2>
-        <p class="sec-lede">The parts that matter are the ones your fingers meet, and the ones that stop the case from ringing.</p>
+      <header class="section__head reveal">
+        <p class="eyebrow">Design</p>
+        <h2>Nothing here<br>is decoration.</h2>
       </header>
 
       <div class="cards">
         <article class="card reveal">
-          <span class="card__num">01</span>
+          <span class="card__n">A</span>
           <h3>Gasket mount</h3>
           <p>The plate floats on silicone instead of bolting to the case. Every press lands soft, and the ping is gone.</p>
         </article>
         <article class="card reveal">
-          <span class="card__num">02</span>
+          <span class="card__n">B</span>
           <h3>Hot-swap sockets</h3>
-          <p>Pull a switch with the tool in the box, drop in another. Three-pin or five-pin, no soldering.</p>
+          <p>Pull a switch with the tool in the box, drop in another. Three-pin or five-pin, and no soldering at any point.</p>
         </article>
         <article class="card reveal">
-          <span class="card__num">03</span>
-          <h3>Per-key light</h3>
-          <p>Every key lit on its own. South-facing LEDs keep each legend clean at any brightness.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__num">04</span>
-          <h3>Three ways in</h3>
-          <p>USB-C at 8000&nbsp;Hz, 2.4&nbsp;GHz for the desk, Bluetooth 5.2 for the bag. It switches as you go.</p>
+          <span class="card__n">C</span>
+          <h3>South-facing light</h3>
+          <p>Every key is lit on its own, with the LEDs under the stem so the legends stay clean at any brightness.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 4. SPECS -->
-  <section class="specs" id="specs">
+  <!-- ── PERFORMANCE ──────────────────────────────────────────── -->
+  <section class="section section--alt" id="performance">
+    <div class="wrap perf">
+      <div class="perf__copy reveal">
+        <p class="eyebrow">Performance</p>
+        <h2>Forty-five grams.<br>Eight thousand<br>times a second.</h2>
+        <p class="lede">A linear stem on a gasket plate, reported at 8,000&nbsp;Hz over USB-C and 1,000&nbsp;Hz on wireless. The board answers before your finger has left the key.</p>
+      </div>
+      <div class="stats">
+        <div class="stat reveal">
+          <p class="stat__k">Actuation</p>
+          <p class="stat__v">45<span>g</span></p>
+        </div>
+        <div class="stat reveal">
+          <p class="stat__k">Polling</p>
+          <p class="stat__v">8,000<span>Hz</span></p>
+        </div>
+        <div class="stat reveal">
+          <p class="stat__k">Keys</p>
+          <p class="stat__v">104<span>full-size</span></p>
+        </div>
+        <div class="stat reveal">
+          <p class="stat__k">Weight</p>
+          <p class="stat__v">1.28<span>kg</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TECHNICAL DATA ───────────────────────────────────────── -->
+  <section class="section" id="specs">
     <div class="wrap">
-      <header class="sec-head reveal">
-        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>03 · Specs</p>
-        <h2 class="sec-title">The whole board, in numbers.</h2>
+      <header class="section__head reveal">
+        <p class="eyebrow">Specs</p>
+        <h2>Technical data</h2>
       </header>
 
-      <dl class="spec-list reveal">
-        <div class="spec"><dt>Layout</dt><dd>Full-size · 104 keys · ANSI</dd></div>
-        <div class="spec"><dt>Body</dt><dd>CNC 6063 aluminum · 18 mm front height</dd></div>
-        <div class="spec"><dt>Mount</dt><dd>Gasket, five layers of dampening</dd></div>
-        <div class="spec"><dt>Switches</dt><dd>Hot-swap, 3-pin and 5-pin · 45 g linear</dd></div>
-        <div class="spec"><dt>Keycaps</dt><dd>PBT double-shot, 1.5 mm walls</dd></div>
-        <div class="spec"><dt>Backlight</dt><dd>Per-key RGB, south-facing</dd></div>
-        <div class="spec"><dt>Polling</dt><dd>8000 Hz wired · 1000 Hz wireless</dd></div>
-        <div class="spec"><dt>Battery</dt><dd>4000 mAh · about 90 h, backlight off</dd></div>
-        <div class="spec"><dt>Connectivity</dt><dd>USB-C · 2.4 GHz · Bluetooth 5.2</dd></div>
-        <div class="spec"><dt>Weight</dt><dd>1.28 kg</dd></div>
+      <dl class="specs reveal">
+        <div><dt>Layout</dt><dd>Full-size · 104 keys · ANSI</dd></div>
+        <div><dt>Body</dt><dd>CNC 6063 aluminium · 18 mm front height</dd></div>
+        <div><dt>Mount</dt><dd>Gasket, five layers of dampening</dd></div>
+        <div><dt>Switches</dt><dd>Hot-swap, 3-pin and 5-pin · 45 g linear</dd></div>
+        <div><dt>Keycaps</dt><dd>PBT double-shot, 1.5 mm walls</dd></div>
+        <div><dt>Backlight</dt><dd>Per-key RGB, south-facing</dd></div>
+        <div><dt>Polling</dt><dd>8,000 Hz wired · 1,000 Hz wireless</dd></div>
+        <div><dt>Battery</dt><dd>4,000 mAh · about 90 h, backlight off</dd></div>
+        <div><dt>Connectivity</dt><dd>USB-C · 2.4 GHz · Bluetooth 5.2</dd></div>
+        <div><dt>Weight</dt><dd>1.28 kg</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- 5. CTA -->
-  <section class="cta" id="cta">
-    <div class="cta__glow" aria-hidden="true"></div>
-    <div class="wrap cta__inner">
-      <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span>04 · Ready</p>
-      <h2 class="cta__title reveal">The whole board,<br>in one scroll.</h2>
-      <p class="cta__lede reveal">Take it apart again, or take the numbers with you.</p>
-      <div class="cta__actions reveal">
-        <a class="btn btn--primary" href="#sequence">
-          <span>Watch it come apart</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <button class="btn btn--ghost" id="copyLink" type="button">Copy page link</button>
+  <!-- ── RESERVE ──────────────────────────────────────────────── -->
+  <section class="section reserve" id="reserve">
+    <div class="wrap reserve__grid">
+      <div class="reveal">
+        <p class="eyebrow">Reserve</p>
+        <h2>Your name on<br>the first batch.</h2>
+        <p class="lede">Leave an email and we write once, when the first batch is ready. No newsletter, no second list.</p>
       </div>
-      <p class="cta__note reveal">Scroll demo build · no store link wired up yet</p>
+
+      <form class="form reveal" id="reserveForm" novalidate>
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <button class="btn" type="submit">Request access</button>
+        <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot__inner">
-    <span class="brand brand--foot"><span class="brand__dot" aria-hidden="true"></span><span class="brand__name">NOVA</span><span class="brand__num">104</span></span>
-    <p>Concept build. Product, copy and specs are placeholders; the scroll sequence is the piece being shown.</p>
-    <p class="foot__meta">Local build · not published</p>
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <span class="footer__logo">NOVA<span>104</span></span>
+    <p>Concept build. Product, copy and specifications are placeholders; the scroll film is the piece being shown.</p>
+    <p class="footer__meta">© 2026</p>
   </div>
 </footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/main.js"></script>
 </body>
