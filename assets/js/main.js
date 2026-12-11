@@ -103,7 +103,7 @@
     if (!force && idx === lastFrame && Math.abs(z - lastZoom) < 0.0004 && W === lastW && H === lastH) return;
     lastFrame = idx; lastZoom = z; lastW = W; lastH = H;
 
-    const cover = stageAspect > COVER_ABOVE;
+    const cover = false; // the frame is never cropped
     const base = cover
       ? Math.max(W / IMG_W, H / IMG_H)
       : Math.min(W / IMG_W, H / IMG_H);

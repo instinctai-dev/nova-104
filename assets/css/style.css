@@ -138,7 +138,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-bottom: 1px solid transparent;
 }
 .nav.is-stuck {
-  background: rgba(10, 11, 13, 0.9);
+  background: var(--bg);
   border-bottom-color: var(--line-soft);
 }
 .nav__logo {
@@ -190,20 +190,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   height: 100%;
 }
 .film__video {
-  object-fit: cover;
-  object-position: center 55%;
+  object-fit: contain;
+  object-position: center;
   transition: opacity 0.5s linear;
 }
 #filmCanvas { opacity: 0; transition: opacity 0.45s linear; }
-
-.film__shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(10, 11, 13, 0.94) 0%, rgba(10, 11, 13, 0.6) 26%, rgba(10, 11, 13, 0.1) 56%, rgba(10, 11, 13, 0.45) 100%),
-    linear-gradient(to right, rgba(10, 11, 13, 0.78) 0%, rgba(10, 11, 13, 0.25) 42%, rgba(10, 11, 13, 0) 70%);
-}
 
 .chapter {
   position: absolute;
@@ -235,7 +226,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   font-size: clamp(28px, 4.6vw, 68px);
   line-height: 0.9;
 }
-.chapter .lede { max-width: 44ch; }
+.chapter .lede { max-width: 44ch; color: #dfe4ea; }
+.chapter .eyebrow { color: rgba(255, 255, 255, 0.82); }
+
+/* the footage is never covered, so the type carries its own contrast */
+.chapter h1,
+.chapter h2,
+.chapter .lede,
+.chapter .eyebrow {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 22px rgba(0, 0, 0, 0.55);
+}
 
 .scrollcue {
   display: flex;
@@ -343,7 +343,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex-direction: column;
   transition: border-color 0.4s, background 0.4s;
 }
-.card:hover { border-color: rgba(124, 255, 79, 0.4); background: rgba(124, 255, 79, 0.02); }
+.card:hover { border-color: rgba(124, 255, 79, 0.4); }
 .card__n {
   font-family: var(--body);
   font-size: 11px;
@@ -564,12 +564,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* portrait screens: the footage is 16:9, so it sits as a band */
 @media (max-aspect-ratio: 6/5) {
-  .film__video { object-fit: contain; }
   .chapter { max-width: none; bottom: 12vh; }
   .chapter--hero { top: auto; bottom: 12vh; max-width: none; }
-  .film__shade {
-    background: linear-gradient(to top, rgba(10, 11, 13, 0.96) 0%, rgba(10, 11, 13, 0.72) 34%, rgba(10, 11, 13, 0.25) 62%, rgba(10, 11, 13, 0.55) 100%);
-  }
 }
 
 /* reduced motion --------------------------------------------- */
@@ -593,5 +589,4 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .chapter--hero { padding-top: 0; }
   .chapter:last-of-type { padding-bottom: 40px; }
   .rail, .loadbar { display: none; }
-  .film__shade { display: none; }
 }
